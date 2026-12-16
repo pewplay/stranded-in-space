@@ -2,9 +2,22 @@
 /* Stranded in Space — original PewPlay rescue game.
    Drift with real inertia, rescue every stranded passenger in the sector,
    blast coral raiders with the turrets, cut asteroids with the laser
-   (bullets bounce off rock), then jump through the violet ring. */
+   (bullets bounce off rock), then jump through the violet ring.
+   Rescue-service identity: mint paper, deep teal ink, coral accents;
+   zero bars, mode panel top-left, big score top-centre, hull/laser
+   panel bottom-centre, red fullscreen top-right, floating stick +
+   ghost LASER/BRAKE/JUMP on touch. */
 (function () {
-  var VIEW_W = 960, VIEW_H = 600;
+  var VIEW_W = 960, VIEW_H = 600, ZOOM = 1, DPR = 1;
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    var W = window.innerWidth, H = window.innerHeight;
+    ZOOM = clamp(Math.min(W / 960, H / 600), 0.55, 1.15);
+    VIEW_W = W / ZOOM; VIEW_H = H / ZOOM;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    cam.x = clamp(cam.x, 0, Math.max(0, WORLD_W - VIEW_W));
+    cam.y = clamp(cam.y, 0, Math.max(0, WORLD_H - VIEW_H));
+  }
   var WORLD_W = 2600, WORLD_H = 1800;
   var canvas = document.getElementById('game');
   var ctx = canvas.getContext('2d');
@@ -12,8 +25,10 @@
 
   function $(id) { return document.getElementById(id); }
   var el = {
-    play: $('play'), start: $('start'), overlay: $('overlay'), banner: $('banner'),
-    sector: $('stat-sector'), rescued: $('stat-rescued'), score: $('stat-score'),
+    hud: $('hud'), start: $('start'), overlay: $('overlay'), banner: $('banner'),
+    hudModeName: $('hud-mode-name'), hudModeSub: $('hud-mode-sub'),
+    sbScore: $('sb-score'), sbRescued: $('sb-rescued'), sbSector: $('sb-sector'),
+    btnFs: $('btn-fullscreen'), stickZone: $('stick-zone'), hint: $('hint'),
     hullFill: $('hull-fill'), hullNum: $('hull-num'), heatFill: $('heat-fill'), heatNum: $('heat-num'),
     log: $('log'), record: $('record'),
     ovTitle: $('ov-title'), ovName: $('ov-name'), ovText: $('ov-text'), ovStats: $('ov-stats'),
@@ -149,7 +164,7 @@
     var rng = mulberry(1234 + n * 777);
     stars = []; nebulae = [];
     for (var i = 0; i < 340; i++) stars.push({ x: rng() * WORLD_W, y: rng() * WORLD_H, r: rng() * 1.8 + 0.5, p: rng() < 0.5 ? 0.45 : 0.75 });
-    for (var j = 0; j < 7; j++) nebulae.push({ x: rng() * WORLD_W, y: rng() * WORLD_H, r: 220 + rng() * 320, hue: [262, 190, 320, 222][j % 4] });
+    for (var j = 0; j < 7; j++) nebulae.push({ x: rng() * WORLD_W, y: rng() * WORLD_H, r: 220 + rng() * 320, hue: [174, 16, 42, 205][j % 4] });
 
     var nRocks = Math.min(10 + n * 2, 24);
     for (var a = 0; a < nRocks; a++) {
@@ -170,8 +185,8 @@
       raiders.push(makeRaider(sp.x, sp.y));
     }
     spawnTimer = M().spawnEvery;
-    cam.x = clamp(ship.x - VIEW_W / 2, 0, WORLD_W - VIEW_W);
-    cam.y = clamp(ship.y - VIEW_H / 2, 0, WORLD_H - VIEW_H);
+    cam.x = clamp(ship.x - VIEW_W / 2, 0, Math.max(0, WORLD_W - VIEW_W));
+    cam.y = clamp(ship.y - VIEW_H / 2, 0, Math.max(0, WORLD_H - VIEW_H));
     saveRun();
     syncHud();
   }
@@ -299,8 +314,8 @@
     if (shake > 0) shake = Math.max(0, shake - h * 26);
 
     /* camera follows with a soft lead */
-    var tx = clamp(ship.x + ship.vx * 0.35 - VIEW_W / 2, 0, WORLD_W - VIEW_W);
-    var ty = clamp(ship.y + ship.vy * 0.35 - VIEW_H / 2, 0, WORLD_H - VIEW_H);
+    var tx = clamp(ship.x + ship.vx * 0.35 - VIEW_W / 2, 0, Math.max(0, WORLD_W - VIEW_W));
+    var ty = clamp(ship.y + ship.vy * 0.35 - VIEW_H / 2, 0, Math.max(0, WORLD_H - VIEW_H));
     cam.x += (tx - cam.x) * Math.min(1, h * 5);
     cam.y += (ty - cam.y) * Math.min(1, h * 5);
 
@@ -542,7 +557,7 @@
   }
 
   /* ---------- drawing ---------- */
-  function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+  function isLight() { return false; } // deep-teal rescue night in both site themes
   function starPath(x, y, r) {
     ctx.beginPath();
     for (var i = 0; i < 10; i++) {
@@ -701,14 +716,14 @@
   }
   function edgeArrow(x, y, color, glyph) {
     var sx = x - cam.x, sy = y - cam.y;
-    if (sx > 30 && sx < VIEW_W - 30 && sy > 30 && sy < VIEW_H - 30) return;
+    if (sx > 46 && sx < VIEW_W - 46 && sy > 46 && sy < VIEW_H - 46) return;
     var cx = VIEW_W / 2, cy = VIEW_H / 2;
     var ang = Math.atan2(sy - cy, sx - cx);
-    var ex = clamp(sx, 34, VIEW_W - 34), ey = clamp(sy, 34, VIEW_H - 34);
+    var ex = clamp(sx, 46, VIEW_W - 46), ey = clamp(sy, 46, VIEW_H - 46);
     /* keep the arrow on the screen edge along the direction */
     var tEdge = Math.min(
-      Math.abs((VIEW_W / 2 - 34) / (Math.cos(ang) || 0.0001)),
-      Math.abs((VIEW_H / 2 - 34) / (Math.sin(ang) || 0.0001)));
+      Math.abs((VIEW_W / 2 - 46) / (Math.cos(ang) || 0.0001)),
+      Math.abs((VIEW_H / 2 - 46) / (Math.sin(ang) || 0.0001)));
     ex = cx + Math.cos(ang) * tEdge; ey = cy + Math.sin(ang) * tEdge;
     ctx.save(); ctx.translate(ex, ey);
     ctx.beginPath(); ctx.arc(0, 0, 17, 0, 6.283);
@@ -724,7 +739,8 @@
 
   function draw() {
     var light = isLight();
-    ctx.fillStyle = light ? '#232a63' : '#0d1130';
+    ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
+    ctx.fillStyle = '#0b2233';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     ctx.save();
     if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
@@ -751,7 +767,7 @@
     ctx.save();
     ctx.translate(-cam.x, -cam.y);
     /* sector boundary */
-    ctx.strokeStyle = 'rgba(155,107,255,.5)'; ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(125,255,206,.45)'; ctx.lineWidth = 4;
     ctx.setLineDash([18, 14]);
     ctx.strokeRect(24, 24, WORLD_W - 48, WORLD_H - 48);
     ctx.setLineDash([]);
@@ -836,9 +852,13 @@
     el.heatNum.textContent = overheated ? 'HOT!' : heat > 4 ? Math.round(heat) + '%' : 'ready';
   }
   function syncHud() {
-    el.sector.textContent = sector;
-    el.rescued.textContent = pods.filter(function (p) { return p.saved; }).length + '/' + pods.length;
-    el.score.textContent = fmt(score);
+    var saved = pods.filter(function (p) { return p.saved; }).length;
+    el.sbScore.textContent = fmt(score);
+    el.sbRescued.textContent = '● ' + saved + '/' + pods.length + ' rescued';
+    el.sbSector.textContent = 'Sector ' + sector;
+    el.hudModeName.textContent = M().label;
+    var b = best[mode];
+    el.hudModeSub.textContent = 'Rescue ● · jump ◆' + (b.score > 0 ? ' · Best ' + fmt(b.score) : '');
     syncBars();
   }
   function syncModeButtons() {
@@ -899,7 +919,10 @@
     }
     state = 'play';
     el.start.classList.add('hidden');
-    el.play.classList.remove('hidden');
+    el.hud.classList.remove('hidden');
+    el.btnPause.classList.remove('hidden');
+    el.log.classList.remove('hidden');
+    el.hint.classList.toggle('hidden', document.body.classList.contains('touch'));
     hideOverlay();
     syncModeButtons(); syncHud();
     banner('Sector ' + sector + ' — rescue ' + pods.length + ' passengers ●');
@@ -908,7 +931,11 @@
   }
   function toStart() {
     state = 'start';
-    el.play.classList.add('hidden');
+    el.hud.classList.add('hidden');
+    el.btnPause.classList.add('hidden');
+    el.log.classList.add('hidden');
+    el.hint.classList.add('hidden');
+    el.banner.classList.add('hidden');
     el.start.classList.remove('hidden');
     hideOverlay();
     syncModeButtons();
@@ -985,11 +1012,34 @@
   el.btnLaser.addEventListener('click', function () {
     laserToggle = !laserToggle;
     el.btnLaser.setAttribute('aria-pressed', laserToggle ? 'true' : 'false');
+    el.btnLaser.classList.toggle('on', laserToggle);
   });
-  el.btnBrake.addEventListener('pointerdown', function (e) { e.preventDefault(); brakeTouch = true; });
-  el.btnBrake.addEventListener('pointerup', function () { brakeTouch = false; });
-  el.btnBrake.addEventListener('pointercancel', function () { brakeTouch = false; });
-  el.btnBrake.addEventListener('pointerleave', function () { brakeTouch = false; });
+  el.btnBrake.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); brakeTouch = true; el.btnBrake.classList.add('on');
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    el.btnBrake.addEventListener(ev, function () {
+      brakeTouch = false; el.btnBrake.classList.remove('on');
+    });
+  });
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var root = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (root.requestFullscreen || root.webkitRequestFullscreen));
+  }
+  function syncFs() { el.btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) el.btnFs.classList.add('hidden'); // e.g. iPhone Safari
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  el.btnFs.addEventListener('click', function () {
+    var root = document.documentElement, pr = null;
+    try {
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else pr = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen();
+    } catch (err) { pr = null; }
+    if (pr && pr.catch) pr.catch(function () { el.btnFs.classList.add('hidden'); });
+  });
 
   document.addEventListener('keydown', function (e) {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) >= 0 &&
@@ -997,6 +1047,7 @@
     if (e.repeat) { keys[e.code] = true; return; }
     keys[e.code] = true;
     if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (e.code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       if (state === 'play') pauseGame(); else if (state === 'pause') resumeGame();
     }
     if (e.code === 'KeyM') { muted = !muted; lsSet('muted', muted ? '1' : '0'); syncSound(); }
@@ -1014,8 +1065,8 @@
 
   function canvasPos(e) {
     var rect = canvas.getBoundingClientRect();
-    return { x: (e.clientX - rect.left) / rect.width * VIEW_W,
-             y: (e.clientY - rect.top) / rect.height * VIEW_H };
+    return { x: (e.clientX - rect.left) / ZOOM,
+             y: (e.clientY - rect.top) / ZOOM };
   }
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   canvas.addEventListener('pointermove', function (e) {
@@ -1026,10 +1077,11 @@
     audio();
     var p = canvasPos(e); aim.x = p.x; aim.y = p.y; aim.active = true;
     if (e.pointerType === 'touch') {
+      document.body.classList.add('touch'); el.hint.classList.add('hidden');
       if (aimTouchId === null) { aimTouchId = e.pointerId; touchFire = true; }
     } else if (e.button === 2) mouseLaser = true;
     else if (e.button === 0) mouseFire = true;
-    canvas.setPointerCapture && e.pointerId !== undefined && canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
   });
   function pointerEnd(e) {
     if (e.pointerType === 'touch') {
@@ -1040,33 +1092,41 @@
   canvas.addEventListener('pointerup', pointerEnd);
   canvas.addEventListener('pointercancel', pointerEnd);
 
-  /* virtual stick (touch thrust) */
+  /* floating stick (touch thrust): appears where the left thumb lands */
+  var stickCentre = { x: 0, y: 0 };
   function stickMove(e) {
-    var rect = el.stick.getBoundingClientRect();
-    var dx = e.clientX - (rect.left + rect.width / 2);
-    var dy = e.clientY - (rect.top + rect.height / 2);
-    var len = Math.hypot(dx, dy), max = rect.width / 2;
+    var dx = e.clientX - stickCentre.x;
+    var dy = e.clientY - stickCentre.y;
+    var len = Math.hypot(dx, dy), max = 46;
     if (len > max) { dx *= max / len; dy *= max / len; len = max; }
     stickVec.x = dx / max; stickVec.y = dy / max;
     if (Math.hypot(stickVec.x, stickVec.y) < 0.18) { stickVec.x = 0; stickVec.y = 0; }
     el.stickKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   }
-  el.stick.addEventListener('pointerdown', function (e) {
+  el.stickZone.addEventListener('pointerdown', function (e) {
+    if (state !== 'play' || stickVec.id !== null) return;
     e.preventDefault(); audio();
+    document.body.classList.add('touch'); el.hint.classList.add('hidden');
     stickVec.id = e.pointerId;
-    el.stick.setPointerCapture && el.stick.setPointerCapture(e.pointerId);
+    stickCentre.x = e.clientX; stickCentre.y = e.clientY;
+    el.stick.style.left = e.clientX + 'px';
+    el.stick.style.top = e.clientY + 'px';
+    el.stick.classList.add('active');
+    try { el.stickZone.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
     stickMove(e);
   });
-  el.stick.addEventListener('pointermove', function (e) {
+  el.stickZone.addEventListener('pointermove', function (e) {
     if (e.pointerId === stickVec.id) stickMove(e);
   });
   function stickEnd(e) {
     if (e.pointerId !== stickVec.id) return;
     stickVec.id = null; stickVec.x = 0; stickVec.y = 0;
     el.stickKnob.style.transform = '';
+    el.stick.classList.remove('active');
+    el.stick.style.left = ''; el.stick.style.top = '';
   }
-  el.stick.addEventListener('pointerup', stickEnd);
-  el.stick.addEventListener('pointercancel', stickEnd);
+  el.stickZone.addEventListener('pointerup', stickEnd);
+  el.stickZone.addEventListener('pointercancel', stickEnd);
 
   /* ---------- main loop (fixed-step physics) ---------- */
   var last = performance.now(), acc = 0;
@@ -1086,6 +1146,8 @@
   newShip();
   pods = []; raiders = []; rocks = []; bullets = []; bolts = []; pickups = []; parts = []; texts = [];
   stars = []; nebulae = []; jumpRing = { x: 0, y: 0, r: 74 };
+  resize();
+  window.addEventListener('resize', resize);
   syncModeButtons(); syncSound();
   requestAnimationFrame(frame);
 
@@ -1095,8 +1157,8 @@
       if (m === 'gentle' || m === 'classic' || m === 'overdrive') { mode = m; syncModeButtons(); }
       startGame(false);
       ship.x = WORLD_W / 2; ship.y = WORLD_H / 2; ship.vx = 60; ship.vy = -30; ship.invuln = 0;
-      cam.x = clamp(ship.x - VIEW_W / 2, 0, WORLD_W - VIEW_W);
-      cam.y = clamp(ship.y - VIEW_H / 2, 0, WORLD_H - VIEW_H);
+      cam.x = clamp(ship.x - VIEW_W / 2, 0, Math.max(0, WORLD_W - VIEW_W));
+      cam.y = clamp(ship.y - VIEW_H / 2, 0, Math.max(0, WORLD_H - VIEW_H));
       rocks = [makeRock(ship.x + 330, ship.y - 130, 56), makeRock(ship.x - 360, ship.y + 150, 44),
                makeRock(ship.x + 180, ship.y + 230, 38), makeRock(ship.x - 240, ship.y - 230, 50)];
       pods = [
@@ -1116,8 +1178,8 @@
         rescuedTotal = 3;
         jumpRing = { x: ship.x + 250, y: ship.y - 60, r: 74 };
         ship.x = jumpRing.x - 30; ship.y = jumpRing.y + 10; ship.vx = 0; ship.vy = 0;
-        cam.x = clamp(ship.x - VIEW_W / 2, 0, WORLD_W - VIEW_W);
-        cam.y = clamp(ship.y - VIEW_H / 2, 0, WORLD_H - VIEW_H);
+        cam.x = clamp(ship.x - VIEW_W / 2, 0, Math.max(0, WORLD_W - VIEW_W));
+        cam.y = clamp(ship.y - VIEW_H / 2, 0, Math.max(0, WORLD_H - VIEW_H));
         pickups = [];
         banner('All rescued! Jump ring ◆ is open');
         log('Everyone is aboard! Press Space to jump ◆', true);
