@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
-  "about": "Stranded in Space puts you at the helm of a round little rescue ship with a coral scarf and four swiveling turrets. Passengers are stranded in mint capsules among the asteroids, coral raiders circle in to shoot, and your ship drifts with real inertia — every burst of thrust keeps pushing until you brake.\n\nScoop up every passenger in the sector, then fly into the violet jump ring and leap to the next one, where more passengers, more rock and more raiders are waiting. Your bullets destroy raiders but simply bounce off asteroids: switch to the cutting laser to split rock apart, watch its heat gauge, and grab the repair kits and bonus stars that tumble out of the wreckage. Edge arrows keep you oriented — mint ● for passengers, coral ▲ for raiders, violet ◆ for the jump ring.\n\nGentle mode gives you a tougher hull and slower raiders, Classic is the standard rescue run, and Overdrive speeds the raiders up for one and a half times the score. The mode sits top-left, the big score top-centre and the hull/laser gauges along the bottom; the red button top-right is fullscreen. Your best score, best sector and an in-progress rescue are saved for next time.",
+  "about": "Stranded in Space puts you at the helm of a round little rescue ship with a coral scarf and four swiveling turrets. Passengers are stranded in mint capsules among the asteroids, coral raiders circle in to shoot, and your ship drifts with real inertia — every burst of thrust keeps pushing until you brake.\n\nScoop up every passenger in the sector, then fly into the violet jump ring and leap to the next one, where more passengers, more rock and more raiders are waiting. Your bullets destroy raiders but simply bounce off asteroids: switch to the cutting laser to split rock apart, watch its heat gauge, and grab the repair kits and bonus stars that tumble out of the wreckage. Edge arrows keep you oriented — mint ● for passengers, coral ▲ for raiders, violet ◆ for the jump ring.\n\nGentle mode gives you a tougher hull and slower raiders, Classic is the standard rescue run, and Overdrive speeds the raiders up for one and a half times the score. The mode sits top-left, the big score top-centre and the hull/laser gauges along the bottom. Your best score, best sector and an in-progress rescue are saved for next time.",
   "author": "PewPlay",
   "category": "Arcade",
   "controls": [
@@ -50,8 +50,13 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Drift through asteroid sectors, rescue every stranded passenger, blast the coral raiders and jump to the next sector in this free browser space game.",
+  "seoTitle": "Stranded in Space: Free Space Rescue Shooter",
+  "description": "Stranded in Space is a free browser space shooter: rescue stranded passengers among drifting rocks, fight raiders and jump to the next sector.",
   "faq": [
+    {
+      "question": "How do you play Stranded in Space?",
+      "answer": "Follow the edge arrows to find passenger capsules, fight off raiders, cut through rock with the laser and repair your hull with kits. Once everyone is aboard, head for the jump ring."
+    },
     {
       "answer": "Yes. It is completely free and runs in your browser, with no download or sign-up.",
       "question": "Is Stranded in Space free to play?"
@@ -77,7 +82,7 @@
       "answer": "Yes. Tap the red button at the top-right to go fullscreen and tap it again (or press Esc) to leave. On iPhone Safari, where fullscreen is not available, the button is hidden."
     }
   ],
-  "howToPlay": "Thrust with WASD or the arrow keys — your ship keeps drifting, so tap gently and hold Space to brake. Aim with the mouse, hold click to fire the turrets at raiders, and hold right-click to fire the laser that cuts asteroids apart (bullets only bounce off rock). On touch, a floating stick appears where your left thumb lands, dragging on the right aims and fires, and ghost LASER, BRAKE and JUMP buttons sit bottom-right. Touch every mint passenger capsule to rescue it, follow the edge arrows to find the rest, then fly into the violet jump ring and press Space (or JUMP) to jump to the next sector. If your hull reaches zero, the rescue is over.",
+  "howToPlay": "Stranded in Space is a rescue shooter where you save every passenger in a sector and then jump to the next one. Thrust with WASD or the arrow keys; your ship keeps drifting, so tap gently and hold Space to brake. Aim with the mouse, click and hold to fire at raiders, and hold right-click for the laser that splits asteroids. On touch, steer with the floating stick, aim by dragging on the right and use the LASER, BRAKE and JUMP buttons.\n\nTouch each mint capsule to rescue it, then fly into the violet jump ring and press Space or JUMP. The rescue ends if your hull reaches zero. Gentle is more forgiving, Classic is standard, and Overdrive has tougher raiders and 1.5 times the score.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
